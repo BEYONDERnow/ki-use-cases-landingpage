@@ -933,18 +933,19 @@ function requestSelectedDownload(){
 }
 async function submitHubSpot(data){
   if(!(HUBSPOT_PORTAL_ID && HUBSPOT_FORM_ID)) return {ok:true,demo:true};
-  const url="https://api.hsforms.com/submissions/v3/integration/submit/"+HUBSPOT_PORTAL_ID+"/"+HUBSPOT_FORM_ID;
+  const host = HUBSPOT_REGION==="na1" ? "api.hsforms.com" : "api-"+HUBSPOT_REGION+".hsforms.com";
+  const url="https://"+host+"/submissions/v3/integration/submit/"+HUBSPOT_PORTAL_ID+"/"+HUBSPOT_FORM_ID;
   const payload={
     fields:[
-      {name:"firstname",value:data.firstname},
-      {name:"lastname",value:data.lastname},
-      {name:"company",value:data.company},
-      {name:"email",value:data.email},
-      {name:"phone",value:data.phone}
+      {objectTypeId:"0-1",name:"firstname",value:data.firstname},
+      {objectTypeId:"0-1",name:"lastname",value:data.lastname},
+      {objectTypeId:"0-2",name:"name",value:data.company},
+      {objectTypeId:"0-1",name:"email",value:data.email},
+      {objectTypeId:"0-1",name:"phone",value:data.phone}
     ],
     context:{ pageUri:location.href, pageName:document.title }
   };
-  if(data.note) payload.fields.push({name:"message",value:String(data.note).slice(0,4000)});
+  if(data.note) payload.fields.push({objectTypeId:"0-1",name:"message",value:String(data.note).slice(0,4000)});
   payload.legalConsentOptions={ consent:{ consentToProcess:true,
     text:"Ich bin einverstanden, dass BEYONDER meine Angaben speichert und mich kontaktiert." } };
   try{
